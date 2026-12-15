@@ -6,12 +6,12 @@ class NativeHTMLRewriter {}
 globalThis.HTMLRewriter = NativeHTMLRewriter;
 
 test("is the HTMLRewriter that a runtime has built in", async (t) => {
-  const { HTMLRewriter } = await import("html-rewriter-wasm/universal");
+  const { HTMLRewriter } = await import("wf-htmlrewriter");
   t.is(HTMLRewriter, NativeHTMLRewriter);
 });
 
 test("the polyfill keeps the HTMLRewriter that a runtime has built in", async (t) => {
-  await import("html-rewriter-wasm/polyfill");
+  await import("wf-htmlrewriter/polyfill");
   t.is(globalThis.HTMLRewriter, NativeHTMLRewriter);
 });
 
@@ -20,7 +20,7 @@ test("has entry points without WebAssembly for runtimes with one built in", asyn
     readFileSync(new URL("../package.json", import.meta.url), "utf8")
   );
   for (const [entry, file] of [
-    ["./universal", "native.js"],
+    [".", "native.js"],
     ["./polyfill", "polyfill.native.js"],
   ]) {
     const conditions = Object.keys(exports[entry]);

@@ -1,5 +1,25 @@
 # `html-rewriter-wasm`
 
+> **Note: `wf-htmlrewriter` is a temporary fork** of
+> [`html-rewriter-wasm`](https://github.com/cloudflare/html-rewriter-wasm),
+> published by the
+> [Web Fragments](https://github.com/web-fragments/web-fragments) project. It
+> consists of two pull requests that are open upstream,
+> [#18](https://github.com/cloudflare/html-rewriter-wasm/pull/18) and
+> [#19](https://github.com/cloudflare/html-rewriter-wasm/pull/19), and exists
+> only until they are released there. Its entry points have other names than the
+> ones the rest of this document uses:
+>
+> | This package               | In this document               |
+> | -------------------------- | ------------------------------ |
+> | `wf-htmlrewriter`          | `html-rewriter-wasm/universal` |
+> | `wf-htmlrewriter/polyfill` | `html-rewriter-wasm/polyfill`  |
+> | `wf-htmlrewriter/wasm`     | `html-rewriter-wasm`           |
+>
+> ```js
+> import { HTMLRewriter } from "wf-htmlrewriter";
+> ```
+
 An implementation of
 [HTMLRewriter](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter)
 using a WebAssembly version of
