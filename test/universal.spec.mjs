@@ -95,3 +95,73 @@ test("frees every rewriter, also those that fail, are cancelled or never read", 
   // about 200 MiB for all of them
   t.true(grown < 16 * 1024 * 1024, `grew by ${grown} bytes`);
 });
+
+/** An endless stream that records how much of it was read, and whether it was cancelled. */
+function endless(chunk) {
+  const state = { pulls: 0, cancelled: false };
+  const stream = new ReadableStream(
+    {
+      async pull(controller) {
+        state.pulls++;
+        await new Promise((resolve) => setTimeout(resolve, 2));
+        controller.enqueue(new TextEncoder().encode(chunk));
+      },
+      cancel() {
+        state.cancelled = true;
+      },
+    },
+    { highWaterMark: 0 }
+  );
+  return { stream, state };
+}
+
+test("reads the source only as fast as the body is read", async (t) => {
+  const source = endless("<p>a</p>");
+  const res = new HTMLRewriter()
+    .on("p", { element: (element) => void element.setAttribute("b", "") })
+    .transform(new Response(source.stream));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  t.is(source.state.pulls, 0);
+  const reader = res.body.getReader();
+  await reader.read();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  t.true(source.state.pulls <= 2, `${source.state.pulls} pulls`);
+  await reader.cancel();
+  t.true(source.state.cancelled);
+});
+
+test("reads a content stream only as fast as the body is read, and cancels it with the body", async (t) => {
+  const content = endless("<i>b</i>");
+  let sourceCancelled = false;
+  const source = new ReadableStream({
+    start(controller) {
+      // The rest of the source never arrives
+      controller.enqueue(new TextEncoder().encode("<p></p>"));
+    },
+    cancel() {
+      sourceCancelled = true;
+    },
+  });
+  const res = new HTMLRewriter()
+    .on("p", {
+      element: (element) => void element.append(content.stream, { html: true }),
+    })
+    .transform(new Response(source));
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  while (!text.includes("<i>b</i><i>b</i>")) {
+    text += decoder.decode((await reader.read()).value, { stream: true });
+  }
+  const pulls = content.state.pulls;
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  // Without backpressure it would have been read 50 more times
+  t.true(
+    content.state.pulls <= pulls + 2,
+    `${content.state.pulls - pulls} more pulls`
+  );
+  await reader.cancel();
+  t.true(sourceCancelled);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  t.true(content.state.cancelled);
+});

@@ -134,29 +134,76 @@ export function createHTMLRewriter(loader) {
       const elementHandlers = [...this.#elementHandlers];
       const documentHandlers = [...this.#documentHandlers];
 
+      const reader = body.getReader();
+      /** @type {ReadableStreamDefaultController} */
+      let controller;
       /** @type {BaseHTMLRewriter | undefined} */
       let rewriter;
-      /** @type {Promise<unknown> | undefined} the last write() or end() */
-      let pending;
+      let started = false;
+      let cancelled = false;
+      /** @type {unknown} */
+      let cancelReason;
+      // Whether the consumer of the body is waiting for a chunk
+      let wanted = false;
+      /** @type {{promise: Promise<void>, resolve: () => void, reject: (reason: unknown) => void} | undefined} */
+      let demand;
+
+      /**
+       * Returns nothing if the consumer of the body is waiting for a chunk,
+       * and a promise for when it is otherwise. That promise is rejected if
+       * the body is cancelled. Nobody has to handle the rejection.
+       * @returns {Promise<void> | undefined}
+       */
+      const untilWanted = () => {
+        if (cancelled) {
+          const rejected = Promise.reject(cancelReason);
+          rejected.catch(() => {});
+          return rejected;
+        }
+        if (wanted) return;
+        if (demand === undefined) {
+          demand = Promise.withResolvers
+            ? Promise.withResolvers()
+            : (() => {
+                let resolve, reject;
+                const promise = new Promise((res, rej) => {
+                  resolve = res;
+                  reject = rej;
+                });
+                return { promise, resolve, reject };
+              })();
+          demand.promise.catch(() => {});
+        }
+        return demand.promise;
+      };
+
+      /**
+       * Receives the output of the rewriter. The promise it returns holds up
+       * content that the rewriter reads from a stream, and nothing else: the
+       * output for one chunk of the source can't be held up.
+       * @param {Uint8Array} chunk
+       */
+      const outputSink = (chunk) => {
+        if (chunk.length === 0) return;
+        // This is called from WebAssembly, which an exception would abort.
+        // Enqueuing throws once the body was cancelled.
+        try {
+          controller.enqueue(chunk);
+          wanted = false;
+        } catch {}
+        return untilWanted();
+      };
 
       /**
        * Calls `fn` with the rewriter, which is created when there is
        * something to rewrite, so that a response that is never read doesn't
        * hold on to one.
-       * @param {TransformStreamDefaultController} controller
        * @param {(rewriter: BaseHTMLRewriter) => Promise<unknown>} fn
        */
-      const run = async (controller, fn) => {
+      const run = async (fn) => {
         if (rewriter === undefined) {
           await load();
-          const created = new BaseHTMLRewriter((chunk) => {
-            if (chunk.length === 0) return;
-            // This is called from WebAssembly, which an exception would
-            // abort. Enqueuing throws once the body was cancelled.
-            try {
-              controller.enqueue(chunk);
-            } catch {}
-          });
+          const created = new BaseHTMLRewriter(outputSink);
           try {
             for (const [selector, handlers] of elementHandlers) {
               created.on(selector, handlers);
@@ -173,27 +220,62 @@ export function createHTMLRewriter(loader) {
         await fn(rewriter);
       };
 
-      const { readable, writable } = new TransformStream({
-        transform: (chunk, controller) =>
-          (pending = run(controller, (rewriter) => rewriter.write(chunk))),
-        flush: (controller) =>
-          (pending = run(controller, (rewriter) => rewriter.end())),
-      });
-
-      // Piping gives the body backpressure, fails it when the source or a
-      // handler fails, and cancels the source when the body is cancelled.
-      // The outcome is reported through the body, not here.
-      body
-        .pipeTo(writable)
-        .catch(() => {})
-        .then(async () => {
-          // A handler may still be running if the body was cancelled, and the
-          // rewriter can't be freed before that handler returns
-          try {
-            await pending;
-          } catch {}
+      /**
+       * Writes the source to the rewriter, a chunk whenever the consumer of
+       * the body waits for one. The outcome is reported through the body.
+       */
+      const pump = async () => {
+        try {
+          while (true) {
+            await untilWanted();
+            const { done, value } = await reader.read();
+            if (done) {
+              await run((rewriter) => rewriter.end());
+              controller.close();
+              return;
+            }
+            await run((rewriter) => rewriter.write(value));
+          }
+        } catch (e) {
+          if (!cancelled) {
+            controller.error(e);
+            reader.cancel(e).catch(() => {});
+          }
+        } finally {
+          // No handler is running anymore, so the rewriter can be freed
           rewriter?.free();
-        });
+        }
+      };
+
+      const readable = new ReadableStream(
+        {
+          start(c) {
+            controller = c;
+          },
+          // Not async: the next call must not wait for the rewriter, which
+          // may be waiting for that call
+          pull() {
+            wanted = true;
+            demand?.resolve();
+            demand = undefined;
+            if (!started) {
+              started = true;
+              pump();
+            }
+          },
+          cancel(reason) {
+            cancelled = true;
+            cancelReason = reason;
+            demand?.reject(reason);
+            demand = undefined;
+            // A handler may still be running. The rewriter fails, and is
+            // freed, when that handler returns or its content stream moves on.
+            return reader.cancel(reason);
+          },
+        },
+        // The body is produced on demand
+        { highWaterMark: 0 }
+      );
 
       const transformed = new Response(readable, response);
       // The length of the rewritten body isn't known
