@@ -1,5 +1,5 @@
 {
-  "name": "wf-htmlrewriter",
+  "name": "@web-fragments/html-rewriter",
   "version": "0.1.0",
   "description": "HTMLRewriter of Cloudflare Workers for every runtime (temporary fork of cloudflare/html-rewriter-wasm)",
   "main": "dist/universal/node.js",
@@ -50,5 +50,8 @@
     "ts-node": "^10.1.0",
     "typescript": "^4.3.5",
     "workerd": "1.20261207.1"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

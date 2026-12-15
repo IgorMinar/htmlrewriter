@@ -1,6 +1,6 @@
 # `html-rewriter-wasm`
 
-> **Note: `wf-htmlrewriter` is a temporary fork** of
+> **Note: `@web-fragments/html-rewriter` is a temporary fork** of
 > [`html-rewriter-wasm`](https://github.com/cloudflare/html-rewriter-wasm),
 > published by the
 > [Web Fragments](https://github.com/web-fragments/web-fragments) project. It
@@ -12,7 +12,7 @@
 > other entry points in this document aren't part of this package.
 >
 > ```js
-> import { HTMLRewriter } from "wf-htmlrewriter";
+> import { HTMLRewriter } from "@web-fragments/html-rewriter";
 > ```
 
 An implementation of

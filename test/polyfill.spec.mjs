@@ -5,7 +5,7 @@ test("defines the global where there is none, and exports nothing", async (t) =>
   t.is(globalThis.HTMLRewriter, undefined);
   const polyfill = await import("../dist/universal/polyfill.node.js");
   t.deepEqual(Object.keys(polyfill), []);
-  const { HTMLRewriter } = await import("wf-htmlrewriter");
+  const { HTMLRewriter } = await import("@web-fragments/html-rewriter");
   t.is(globalThis.HTMLRewriter, HTMLRewriter);
   const res = new globalThis.HTMLRewriter()
     .on("p", { element: (element) => void element.setInnerContent("ok") })

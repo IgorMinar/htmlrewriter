@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import test from "ava";
-import { HTMLRewriter } from "wf-htmlrewriter";
+import { HTMLRewriter } from "@web-fragments/html-rewriter";
 import { cases } from "./universal/cases.mjs";
 
 const expected = JSON.parse(
@@ -28,7 +28,7 @@ test("has no side effects", (t) => {
 
 test("can be loaded with require()", (t) => {
   const require = createRequire(import.meta.url);
-  t.is(require("wf-htmlrewriter").HTMLRewriter, HTMLRewriter);
+  t.is(require("@web-fragments/html-rewriter").HTMLRewriter, HTMLRewriter);
 });
 
 test("leaves the main entry point as it was", (t) => {

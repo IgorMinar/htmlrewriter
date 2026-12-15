@@ -6,7 +6,7 @@ class NativeHTMLRewriter {}
 globalThis.HTMLRewriter = NativeHTMLRewriter;
 
 test("is the HTMLRewriter that a runtime has built in", async (t) => {
-  const { HTMLRewriter } = await import("wf-htmlrewriter");
+  const { HTMLRewriter } = await import("@web-fragments/html-rewriter");
   t.is(HTMLRewriter, NativeHTMLRewriter);
 });
 
