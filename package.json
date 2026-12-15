@@ -1,6 +1,6 @@
 {
   "name": "@web-fragments/html-rewriter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "HTMLRewriter of Cloudflare Workers for every runtime (temporary fork of cloudflare/html-rewriter-wasm)",
   "main": "dist/universal/node.js",
   "types": "dist/universal/index.d.ts",
