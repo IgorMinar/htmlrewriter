@@ -7,14 +7,9 @@
 > consists of two pull requests that are open upstream,
 > [#18](https://github.com/cloudflare/html-rewriter-wasm/pull/18) and
 > [#19](https://github.com/cloudflare/html-rewriter-wasm/pull/19), and exists
-> only until they are released there. Its entry points have other names than the
-> ones the rest of this document uses:
->
-> | This package               | In this document               |
-> | -------------------------- | ------------------------------ |
-> | `wf-htmlrewriter`          | `html-rewriter-wasm/universal` |
-> | `wf-htmlrewriter/polyfill` | `html-rewriter-wasm/polyfill`  |
-> | `wf-htmlrewriter/wasm`     | `html-rewriter-wasm`           |
+> only until they are released there. It has one entry point, which exports the
+> class that the rest of this document calls `html-rewriter-wasm/universal`. The
+> other entry points in this document aren't part of this package.
 >
 > ```js
 > import { HTMLRewriter } from "wf-htmlrewriter";

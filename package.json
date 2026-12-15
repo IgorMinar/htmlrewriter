@@ -12,22 +12,13 @@
       "node": "./dist/universal/node.js",
       "default": "./dist/universal/browser.js"
     },
-    "./polyfill": {
-      "types": "./dist/universal/polyfill.d.ts",
-      "workerd": "./dist/universal/polyfill.native.js",
-      "bun": "./dist/universal/polyfill.native.js",
-      "node": "./dist/universal/polyfill.node.js",
-      "default": "./dist/universal/polyfill.browser.js"
-    },
-    "./wasm": {
-      "types": "./dist/html_rewriter.d.ts",
-      "default": "./dist/html_rewriter.js"
-    },
-    "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist/universal",
+    "dist/html_rewriter_bg.wasm",
+    "dist/html_rewriter.d.ts",
+    "!dist/universal/polyfill.*"
   ],
   "scripts": {
     "prepublishOnly": "npm run build && npm test",

@@ -33,7 +33,7 @@ test("can be loaded with require()", (t) => {
 
 test("leaves the main entry point as it was", (t) => {
   const require = createRequire(import.meta.url);
-  const main = require("wf-htmlrewriter/wasm");
+  const main = require("../dist/html_rewriter.js");
   t.not(main.HTMLRewriter, HTMLRewriter);
   t.is(typeof main.HTMLRewriter.prototype.write, "function");
   t.is(typeof main.HTMLRewriter.prototype.end, "function");

@@ -3,7 +3,7 @@ import test from "ava";
 // Each test file runs in a process of its own
 test("defines the global where there is none, and exports nothing", async (t) => {
   t.is(globalThis.HTMLRewriter, undefined);
-  const polyfill = await import("wf-htmlrewriter/polyfill");
+  const polyfill = await import("../dist/universal/polyfill.node.js");
   t.deepEqual(Object.keys(polyfill), []);
   const { HTMLRewriter } = await import("wf-htmlrewriter");
   t.is(globalThis.HTMLRewriter, HTMLRewriter);

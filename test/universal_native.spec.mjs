@@ -11,18 +11,15 @@ test("is the HTMLRewriter that a runtime has built in", async (t) => {
 });
 
 test("the polyfill keeps the HTMLRewriter that a runtime has built in", async (t) => {
-  await import("wf-htmlrewriter/polyfill");
+  await import("../dist/universal/polyfill.node.js");
   t.is(globalThis.HTMLRewriter, NativeHTMLRewriter);
 });
 
-test("has entry points without WebAssembly for runtimes with one built in", async (t) => {
+test("has an entry point without WebAssembly for runtimes with one built in", async (t) => {
   const { exports } = JSON.parse(
     readFileSync(new URL("../package.json", import.meta.url), "utf8")
   );
-  for (const [entry, file] of [
-    [".", "native.js"],
-    ["./polyfill", "polyfill.native.js"],
-  ]) {
+  for (const [entry, file] of [[".", "native.js"]]) {
     const conditions = Object.keys(exports[entry]);
     for (const runtime of ["workerd", "bun"]) {
       t.is(exports[entry][runtime], `./dist/universal/${file}`);
