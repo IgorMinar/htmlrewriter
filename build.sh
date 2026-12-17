@@ -54,4 +54,6 @@ patch -uN dist/universal/html_rewriter.js < html_rewriter.web.js.patch
 sed 's/^module\.exports = {$/export {/' src/asyncify.js > dist/universal/asyncify.js
 grep -q '^export {$' dist/universal/asyncify.js
 cp src/universal/*.js src/universal/*.d.ts dist/universal/
+# Node.js and Deno get the WebAssembly module embedded in a JavaScript module
+node scripts/embed-wasm.mjs dist/html_rewriter_bg.wasm dist/universal/html_rewriter_bg.wasm.js
 echo '{ "type": "module" }' > dist/universal/package.json

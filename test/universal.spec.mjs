@@ -1,5 +1,14 @@
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import test from "ava";
 import { HTMLRewriter } from "@web-fragments/html-rewriter";
 import { cases } from "./universal/cases.mjs";
@@ -20,6 +29,34 @@ for (const [name, run] of Object.entries(cases)) {
 
 test("has an expected result for every case", (t) => {
   t.deepEqual(Object.keys(expected), Object.keys(cases));
+});
+
+test("works without the .wasm file, like in a server that bundles it", async (t) => {
+  // A bundler that inlines the package leaves the .wasm file behind. A copy of
+  // the code alone, somewhere else on the disk, is the same situation.
+  const directory = mkdtempSync(join(tmpdir(), "html-rewriter-"));
+  t.teardown(() => rmSync(directory, { recursive: true }));
+  cpSync(new URL("../dist/universal/", import.meta.url), directory, {
+    recursive: true,
+  });
+  t.deepEqual(
+    readdirSync(directory).filter((file) => file.endsWith(".wasm")),
+    []
+  );
+
+  const copy = await import(pathToFileURL(join(directory, "node.js")).href);
+  t.not(copy.HTMLRewriter, HTMLRewriter);
+  const response = new copy.HTMLRewriter()
+    .on("p", {
+      element(element) {
+        element.setInnerContent("rewritten");
+      },
+    })
+    .transform(new Response("<p>original</p>"));
+  t.is(await response.text(), "<p>rewritten</p>");
+
+  // an invalid selector throws right away, as the module loads synchronously
+  t.throws(() => new copy.HTMLRewriter().on("p:::", {}));
 });
 
 test("has no side effects", (t) => {

@@ -1,6 +1,6 @@
 {
   "name": "@web-fragments/html-rewriter",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "HTMLRewriter of Cloudflare Workers for every runtime (temporary fork of cloudflare/html-rewriter-wasm)",
   "main": "dist/universal/node.js",
   "types": "dist/universal/index.d.ts",
@@ -9,6 +9,7 @@
       "types": "./dist/universal/index.d.ts",
       "workerd": "./dist/universal/native.js",
       "bun": "./dist/universal/native.js",
+      "deno": "./dist/universal/node.js",
       "node": "./dist/universal/node.js",
       "default": "./dist/universal/browser.js"
     },

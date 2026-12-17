@@ -32,8 +32,14 @@ built-in one.
 | Runtime                   | `HTMLRewriter` is                                 |
 | ------------------------- | ------------------------------------------------- |
 | Cloudflare Workers, Bun   | the built-in class                                |
-| Node.js, Deno             | backed by WebAssembly, read from the package      |
+| Node.js, Deno             | backed by WebAssembly, embedded in the code       |
 | Browsers, service workers | backed by WebAssembly, fetched next to the module |
+
+For Node.js and Deno, the WebAssembly module is part of the JavaScript, so a
+server that bundles this package, for example with esbuild or the Angular CLI,
+needs no configuration for it, and has no file to deploy next to the bundle. It
+adds about 470 KB to such a bundle. Browsers and service workers fetch the
+module as a file of its own, which they cache separately from the code.
 
 The package has this one export. Importing it has no side effects: it doesn't
 define a global.
