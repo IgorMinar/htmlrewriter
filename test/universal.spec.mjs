@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "ava";
 import { HTMLRewriter } from "@web-fragments/html-rewriter";
 import { cases } from "./universal/cases.mjs";
@@ -57,6 +57,36 @@ test("works without the .wasm file, like in a server that bundles it", async (t)
 
   // an invalid selector throws right away, as the module loads synchronously
   t.throws(() => new copy.HTMLRewriter().on("p:::", {}));
+});
+
+test("works when esbuild bundles it without minifying", async (t) => {
+  // esbuild confuses the class of the engine with the class that wraps it, as
+  // both are named HTMLRewriter, unless the package's code avoids that. The
+  // dev server of the Angular CLI bundles like this.
+  const { build } = await import("esbuild");
+  const directory = mkdtempSync(join(tmpdir(), "html-rewriter-"));
+  t.teardown(() => rmSync(directory, { recursive: true }));
+  const outfile = join(directory, "bundle.mjs");
+  await build({
+    entryPoints: [
+      fileURLToPath(new URL("../dist/universal/node.js", import.meta.url)),
+    ],
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    outfile,
+    logLevel: "silent",
+  });
+
+  const bundle = await import(pathToFileURL(outfile).href);
+  const response = new bundle.HTMLRewriter()
+    .on("p", {
+      element(element) {
+        element.setInnerContent("rewritten");
+      },
+    })
+    .transform(new Response("<p>original</p>"));
+  t.is(await response.text(), "<p>rewritten</p>");
 });
 
 test("has no side effects", (t) => {

@@ -1,4 +1,10 @@
-import { HTMLRewriter as BaseHTMLRewriter } from "./html_rewriter.js";
+import { HTMLRewriter as EngineHTMLRewriter } from "./html_rewriter.js";
+
+// The engine's class, in a variable of this module's own. The class below is
+// also named HTMLRewriter, and esbuild (0.28), when it bundles without
+// minifying, makes a reference to an import inside that class point at the
+// class itself. A reference to this variable isn't affected.
+const BaseHTMLRewriter = EngineHTMLRewriter;
 
 // Selectors that are known to be valid, so that each is only parsed once
 const validSelectors = new Set();
