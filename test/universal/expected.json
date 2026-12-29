@@ -137,5 +137,17 @@
       "no error"
     ]
   },
-  "rejects a body that was already used": "TypeError"
+  "rejects a body that was already used": "TypeError",
+  "passes on the output from before an error": [
+    [
+      "ambiguous html",
+      "<p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">",
+      true
+    ],
+    [
+      "handler",
+      "<p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p><p class=\"a\">one</p>",
+      true
+    ]
+  ]
 }

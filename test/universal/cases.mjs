@@ -400,4 +400,42 @@ export const cases = {
         .threw ?? "no error"
     );
   },
+
+  async "passes on the output from before an error"(HTMLRewriter) {
+    const results = [];
+    for (const failure of ["ambiguous html", "handler"]) {
+      const { body } = new HTMLRewriter()
+        .on("p", {
+          element(element) {
+            element.setAttribute("class", "a");
+          },
+        })
+        .on("i", {
+          element() {
+            throw new Error("handler");
+          },
+        })
+        .transform(
+          new Response(
+            "<p>one</p>".repeat(20) +
+              (failure === "handler"
+                ? "<i>two</i>"
+                : "<select><title>two</title></select>")
+          )
+        );
+      const reader = body.getReader();
+      const decoder = new TextDecoder();
+      let text = "";
+      const result = await outcome(async () => {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) return;
+          text += decoder.decode(value, { stream: true });
+          await tick(1);
+        }
+      });
+      results.push([failure, text, "threw" in result]);
+    }
+    return results;
+  },
 };
