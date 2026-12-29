@@ -244,8 +244,11 @@ export function createHTMLRewriter(loader) {
           }
         } catch (e) {
           if (!cancelled) {
-            controller.error(e);
             reader.cancel(e).catch(() => {});
+            // An error discards the output that wasn't read yet, so the body
+            // only fails once its consumer has read all of it
+            await untilWanted()?.catch(() => {});
+            if (!cancelled) controller.error(e);
           }
         } finally {
           // No handler is running anymore, so the rewriter can be freed
